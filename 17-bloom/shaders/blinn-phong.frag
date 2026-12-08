@@ -114,7 +114,7 @@ void main() {
     vec3 color = ambient + mix(diffuse, reflected_color, reflectivity) + specular;
     out_color = vec4(color, 1.0);
 
-    // new! color above a threshold becomes
+    // new! pixels that are bright enough (i.e. above the given threshold) are included in the bloom output texture
     float brightness = dot(out_color.rgb, vec3(0.2126, 0.7152, 0.0722));
     if (brightness >= bloom_threshold) {
         out_bloom_color = out_color;
