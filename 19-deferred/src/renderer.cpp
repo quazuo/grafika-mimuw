@@ -223,8 +223,8 @@ void OpenGLRenderer::render() {
     constexpr int pointLightCount = 50;
 
     std::vector<glm::vec3> lightCubePositions(pointLightCount);
-    static std::vector<float> pointLightIntensities(pointLightCount);
     static std::vector<glm::vec3> pointLightColors(pointLightCount);
+    static float pointLightIntensity = 5.0f;
 
     for (int i = 0; i < pointLightCount; ++i) {
         lightCubePositions[i] = glm::vec3(electronModel(i, pointLightCount, time) * glm::vec4 { 0.0f, 0.0f, 0.0f, 1.0f });
@@ -238,7 +238,6 @@ void OpenGLRenderer::render() {
         std::default_random_engine engine;
 
         for (int i = 0; i < pointLightCount; ++i) {
-            pointLightIntensities[i] = 5.0f;
             pointLightColors[i] = glm::vec3 { dist(engine), dist(engine), dist(engine) };
         }
     }
@@ -344,11 +343,12 @@ void OpenGLRenderer::render() {
         mainShaders->setUniform("ssao_texture", TexSlots::SSAO);
         mainShaders->setUniform("skybox_texture", TexSlots::CUBEMAP);
 
+        const glm::mat4 viewMatrix = camera->getViewMatrix();
+
         mainShaders->setUniform("camera_position", camera->getPosition());
         mainShaders->setUniform("window_size", windowSize);
         mainShaders->setUniform("use_ssao", isSsaoEnabled ? 1 : 0);
-
-        const glm::mat4 viewMatrix = camera->getViewMatrix();
+        mainShaders->setUniform("view_to_world", glm::inverse(viewMatrix));
 
         mainShaders->setUniform("directional_light.direction", glm::vec3(viewMatrix * glm::vec4(directionalLightDirection, 1.0)));
         mainShaders->setUniform("directional_light.color", directionalLightIntensity * glm::vec3(directionalLightColor));
@@ -356,7 +356,7 @@ void OpenGLRenderer::render() {
         for (int i = 0; i < pointLightCount; ++i) {
             const glm::vec3 position = glm::vec3(viewMatrix * glm::vec4(lightCubePositions[i], 1.0));
             mainShaders->setUniform("point_lights[" + std::to_string(i) + "].position",      position);
-            mainShaders->setUniform("point_lights[" + std::to_string(i) + "].color",         pointLightColors[i]);
+            mainShaders->setUniform("point_lights[" + std::to_string(i) + "].color",         pointLightIntensity * pointLightColors[i]);
             mainShaders->setUniform("point_lights[" + std::to_string(i) + "].att_constant",  1.0f);
             mainShaders->setUniform("point_lights[" + std::to_string(i) + "].att_linear",    0.22f);
             mainShaders->setUniform("point_lights[" + std::to_string(i) + "].att_quadratic", 0.2f);
@@ -378,7 +378,7 @@ void OpenGLRenderer::render() {
         for (int i = 0; i < pointLightCount; ++i) {
             basicColorShaders->setUniform("model", glm::translate(glm::identity<glm::mat4>(), lightCubePositions[i])
                                                  * glm::scale(glm::identity<glm::mat4>(), glm::vec3(lightCubeScale)));
-            basicColorShaders->setUniform("color", glm::vec4(pointLightIntensities[i] * pointLightColors[i], 1.0));
+            basicColorShaders->setUniform("color", glm::vec4(pointLightIntensity * pointLightColors[i], 1.0));
             glDrawArrays(GL_TRIANGLES, 0, cubeVertices.size());
         }
     }
@@ -462,15 +462,8 @@ void OpenGLRenderer::render() {
             ImGui::SameLine();
             ImGui::SliderFloat("Intensity##0", &directionalLightIntensity, 0.0f, 20.0f);
 
-            ImGui::Text("Point light 1");
-            ImGui::ColorEdit3("Color##1", &pointLightColors[0].x);
-            ImGui::SameLine();
-            ImGui::SliderFloat("Intensity##1", &pointLightIntensities[0], 0.0f, 20.0f);
-
-            ImGui::Text("Point light 2");
-            ImGui::ColorEdit3("Color##2", &pointLightColors[1].x);
-            ImGui::SameLine();
-            ImGui::SliderFloat("Intensity##2", &pointLightIntensities[1], 0.0f, 20.0f);
+            ImGui::Text("Point lights");
+            ImGui::SliderFloat("Intensity##1", &pointLightIntensity, 0.0f, 20.0f);
 
             ImGui::PopItemWidth();
 

@@ -15,6 +15,7 @@ uniform samplerCube skybox_texture;
 uniform vec3 camera_position;
 uniform ivec2 window_size;
 uniform int use_ssao;
+uniform mat4 view_to_world;
 
 struct DirectionalLight {
     vec3 direction;
@@ -73,9 +74,10 @@ vec3 calc_reflected_color() {
     vec3 position = texture(g_position_texture, tex_coords).rgb;
     vec3 normal = texture(g_normal_texture, tex_coords).rgb;
 
-    vec3 view_direction = normalize(camera_position - position);
+    vec3 view_direction = normalize(-position); // in viewspace, the camera is at the origin
+    vec3 reflected = -reflect(view_direction, normal);
 
-    vec3 reflected_color = texture(skybox_texture, -reflect(view_direction, normal)).rgb;
+    vec3 reflected_color = texture(skybox_texture, mat3(view_to_world) * reflected).rgb;
     return reflected_color;
 }
 
