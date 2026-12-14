@@ -275,7 +275,7 @@ void OpenGLRenderer::render() {
         ssaoShaders->setUniform("projection", camera->getPerspectiveMatrix());
 
         ssaoShaders->setUniform("g_position", TexSlots::PREPASS_POS);
-        ssaoShaders->setUniform("g_normal",   TexSlots::PREPASS_NORM);
+        ssaoShaders->setUniform("g_normal",   TexSlots::PREPASS_NORMAL);
 
         ssaoShaders->setUniform("window_size", windowSize);
 
@@ -740,7 +740,7 @@ void OpenGLRenderer::createSsaoResources() {
         float scale = static_cast<float>(i) / 64.0f;
         scale   = std::lerp(0.1f, 1.0f, scale * scale);
         sample *= scale;
-    d}
+    }
 
     // noise texture
     
@@ -917,7 +917,7 @@ void OpenGLRenderer::initPrepassFramebuffer() {
 
     { // per-fragment normal
         glGenTextures(1, &prepassNormalTextureID);
-        glActiveTexture(GL_TEXTURE0 + TexSlots::PREPASS_NORM);
+        glActiveTexture(GL_TEXTURE0 + TexSlots::PREPASS_NORMAL);
         glBindTexture(GL_TEXTURE_2D, prepassNormalTextureID);
 
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, windowSize.x, windowSize.y,

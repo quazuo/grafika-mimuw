@@ -30,7 +30,7 @@ OpenGLRenderer::OpenGLRenderer(const int windowWidth, const int windowHeight) {
 #endif
 
     windowSize = {windowWidth, windowHeight};
-    window     = glfwCreateWindow(windowWidth, windowHeight, "19-raymarching", nullptr, nullptr);
+    window     = glfwCreateWindow(windowWidth, windowHeight, "20-raymarching", nullptr, nullptr);
     if (!window) {
         const char *desc;
         const int code = glfwGetError(&desc);
@@ -79,8 +79,8 @@ OpenGLRenderer::OpenGLRenderer(const int windowWidth, const int windowHeight) {
     camera = std::make_unique<Camera>(window);
 
     raymarchShaders = std::make_unique<GLGraphicsShaders>(
-        "../19-raymarching/shaders/raymarch.vert",
-        "../19-raymarching/shaders/raymarch.frag"
+        "../20-raymarching/shaders/raymarch.vert",
+        "../20-raymarching/shaders/raymarch.frag"
     );
 
     prepareBuffers();

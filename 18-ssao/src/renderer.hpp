@@ -49,7 +49,7 @@ class OpenGLRenderer {
         HDR_COLOR     = 5,
         HDR_DEPTH     = 6,
         PREPASS_POS   = 7,
-        PREPASS_NORM  = 8,
+        PREPASS_NORMAL  = 8,
         PREPASS_DEPTH = 9,
         SSAO          = 10,
         SSAO_NOISE    = 11,
